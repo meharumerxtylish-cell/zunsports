@@ -103,7 +103,14 @@ $("#settingsForm").addEventListener("submit", e => {
     .catch(x => toast("Save failed: " + x.message));
 });
 $("#seedBtn").onclick = () => {
-  if (!confirm("Load seed data into the database? This overwrites settings, categories, banners and products.")) return;
+  const btn = $("#seedBtn");
+  if (btn.dataset.armed !== "1"){
+    btn.dataset.armed = "1";
+    btn.textContent = "Click again to confirm — this overwrites current data";
+    setTimeout(() => { btn.dataset.armed = ""; btn.textContent = "Load Seed Data into Database"; }, 4000);
+    return;
+  }
+  btn.dataset.armed = ""; btn.textContent = "Load Seed Data into Database";
   const byId = arr => { const o = {}; arr.forEach(x => o[x.id] = stripId(x)); return o; };
   db.ref(ROOT).update({
     settings: SEED.settings,
@@ -152,7 +159,7 @@ $("#bannerForm").addEventListener("submit", e => {
 function renderCategories(){
   $("#catList").innerHTML = D.categories.length ? D.categories.map(c => `
     <div class="row-item">
-      <div class="grow"><b>${esc(c.icon || "🏷️")} ${esc(c.name)}</b><small>${esc(c.blurb || "")} · id: ${esc(c.id)}</small></div>
+      <div class="grow"><b>${esc(c.icon || "")} ${esc(c.name)}</b><small>${esc(c.blurb || "")} · id: ${esc(c.id)}</small></div>
       <button class="btn btn-ghost btn-sm" data-ced="${esc(c.id)}" type="button">Edit</button>
       <button class="danger" data-cdel="${esc(c.id)}" type="button">Delete</button>
     </div>`).join("") : `<p style="color:var(--muted)">No categories in the database yet.</p>`;
@@ -170,7 +177,7 @@ function editCategory(id){
 $("#catCancel").onclick = () => { $("#catForm").reset(); $("#c_id").value = ""; $("#catFormTitle").textContent = "Add Category"; };
 $("#catForm").addEventListener("submit", e => {
   e.preventDefault();
-  const obj = { name: $("#c_name").value.trim(), icon: $("#c_icon").value.trim() || "🏷️", blurb: $("#c_blurb").value.trim() };
+  const obj = { name: $("#c_name").value.trim(), icon: $("#c_icon").value.trim(), blurb: $("#c_blurb").value.trim() };
   let id = $("#c_id").value;
   if (!id){
     id = slug(obj.name);
@@ -195,7 +202,7 @@ function renderProducts(){
   $("#prodList").innerHTML = D.products.length ? D.products.map(p => `
     <div class="row-item">
       <div class="grow"><b>${esc(p.name)}</b>
-        <small>${esc(catNameA(p.category))} · ${esc(p.priceNote || "Price on request")} · MOQ ${esc(p.moq || "50 pcs")}</small></div>
+        <small>${esc(catNameA(p.category))} · ${esc(p.priceNote || "Price on request")} ${p.moq ? " · MOQ " + esc(p.moq) : ""}</small></div>
       ${p.featured ? `<span class="tag">Featured</span>` : ""}
       <span class="tag ${p.active === false ? "off" : "on"}">${p.active === false ? "Hidden" : "Active"}</span>
       <button class="btn btn-ghost btn-sm" data-ped="${esc(p.id)}" type="button">Edit</button>
@@ -211,20 +218,20 @@ function editProduct(id){
   fillCategorySelect();
   $("#prodFormTitle").textContent = "Edit Product";
   $("#p_id").value = p.id; $("#p_name").value = p.name || ""; $("#p_category").value = p.category || "";
-  $("#p_priceNote").value = p.priceNote || "Price on request"; $("#p_moq").value = p.moq || "50 pcs";
+  $("#p_priceNote").value = p.priceNote || "Price on request"; $("#p_moq").value = p.moq || "";
   $("#p_description").value = p.description || ""; $("#p_image").value = p.image || "";
   $("#p_featured").checked = !!p.featured; $("#p_active").checked = p.active !== false;
   $("#panel-products").scrollIntoView({ behavior: "smooth" });
 }
 $("#prodCancel").onclick = () => {
   $("#prodForm").reset(); $("#p_id").value = "";
-  $("#p_priceNote").value = "Price on request"; $("#p_moq").value = "50 pcs"; $("#p_active").checked = true;
+  $("#p_priceNote").value = "Price on request"; $("#p_moq").value = ""; $("#p_active").checked = true;
   $("#prodFormTitle").textContent = "Add Product";
 };
 $("#prodForm").addEventListener("submit", e => {
   e.preventDefault();
   const obj = { name: $("#p_name").value.trim(), category: $("#p_category").value,
-    priceNote: $("#p_priceNote").value.trim() || "Price on request", moq: $("#p_moq").value.trim() || "50 pcs",
+    priceNote: $("#p_priceNote").value.trim() || "Price on request", moq: $("#p_moq").value.trim(),
     description: $("#p_description").value.trim(), image: $("#p_image").value.trim(),
     featured: $("#p_featured").checked, active: $("#p_active").checked };
   const id = $("#p_id").value;
@@ -243,7 +250,7 @@ function renderInquiries(){
   $("#inqList").innerHTML = D.inquiries.length ? D.inquiries.map(i => `
     <div class="inq ${i.done ? "done" : ""}">
       <h4>${esc(i.name || "Unknown")} — ${esc(i.country || "")}</h4>
-      <div class="meta">📅 ${esc(fmtDate(i.ts))} · ✉️ ${esc(i.contact || "")} · ${i.done ? "✅ Done" : "🆕 New"}</div>
+      <div class="meta">${esc(fmtDate(i.ts))} · ${esc(i.contact || "")} · ${i.done ? "Done" : "New"}</div>
       <ul>${(i.items || []).map(it => `<li>${esc(it.name || it.id)} — Qty: ${esc(it.qty)}</li>`).join("")}</ul>
       ${i.message ? `<p style="color:var(--muted)">“${esc(i.message)}”</p>` : ""}
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">

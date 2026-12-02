@@ -17,23 +17,23 @@
   .topbar .who{margin-left:auto;color:var(--muted);font-size:.9rem}
   .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
   .tab{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;font-weight:800;color:var(--maroon);transition:.18s}
-  .tab:hover{border-color:var(--orange)}
+  .tab:hover{border-color:var(--maroon)}
   .tab.on{background:var(--maroon);border-color:var(--maroon);color:#fff}
   .panel{display:none;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
   .panel.show{display:block}
   .panel h2{color:var(--maroon);margin-bottom:14px;font-size:1.25rem}
   .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
-  .stat-box{background:linear-gradient(120deg,var(--maroon-soft),var(--orange-soft));border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .stat-box{background:linear-gradient(120deg,var(--maroon-soft),var(--tint-2));border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
   .stat-box .n{font-size:1.8rem;font-weight:900;color:var(--maroon)}
   .stat-box .l{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
   .row-item{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff;flex-wrap:wrap}
   .row-item .grow{flex:1;min-width:180px}
   .row-item b{color:var(--ink)}
   .row-item small{color:var(--muted);display:block}
-  .tag{font-size:.72rem;font-weight:800;border-radius:999px;padding:3px 9px;background:var(--orange-soft);color:var(--orange);text-transform:uppercase;letter-spacing:.5px}
-  .tag.on{background:#EAFBF1;color:#14632F}
+  .tag{font-size:.72rem;font-weight:800;border-radius:999px;padding:3px 9px;background:var(--tint-2);color:var(--maroon-deep);text-transform:uppercase;letter-spacing:.5px}
+  .tag.on{background:var(--maroon-soft);color:var(--maroon-deep)}
   .tag.off{background:#FDECEC;color:#8C1D18}
-  .form-card{background:var(--orange-soft);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0 22px}
+  .form-card{background:var(--maroon-soft);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0 22px}
   .form-card h3{color:var(--maroon);margin-bottom:12px}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
   @media(max-width:640px){.grid2{grid-template-columns:1fr}}
@@ -44,7 +44,7 @@
   .inq h4{color:var(--maroon)}
   .inq .meta{color:var(--muted);font-size:.86rem;margin:3px 0 8px}
   .inq ul{margin:0 0 8px 18px;color:var(--ink);font-size:.92rem}
-  .danger{background:#fff;border:2px solid #C0392B;color:#C0392B;border-radius:999px;padding:7px 14px;font-weight:700;font-size:.85rem}
+  .danger{background:#fff;border:2px solid #8C1D18;color:#8C1D18;border-radius:999px;padding:7px 14px;font-weight:700;font-size:.85rem}
   .danger:hover{background:#FDECEC}
   .hidden{display:none!important}
 </style>
@@ -56,13 +56,13 @@
 <!-- ============ LOGIN ============ -->
 <div class="admin-wrap" id="loginView">
   <div class="login-card">
-    <h1>🔐 Zunsports Admin</h1>
+    <h1>Zunsports Admin</h1>
     <p>Sign in with the admin email and password to manage the whole website.</p>
     <div class="err" id="loginErr"></div>
     <form id="loginForm">
       <div class="field"><label for="liEmail">Email</label><input id="liEmail" type="email" required autocomplete="username" placeholder="admin email"></div>
       <div class="field"><label for="liPass">Password</label><input id="liPass" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
-      <button class="btn btn-orange" type="submit" style="width:100%;justify-content:center">Sign In</button>
+      <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Sign In</button>
     </form>
   </div>
 </div>
@@ -120,7 +120,7 @@
         <div class="field"><label>Founder Name</label><input id="s_founder"></div>
       </div>
       <div class="field"><label>About Text</label><textarea id="s_aboutText" rows="4"></textarea></div>
-      <button class="btn btn-orange" type="submit">Save Settings</button>
+      <button class="btn btn-primary" type="submit">Save Settings</button>
     </form>
     <hr style="border:none;border-top:1px solid var(--line);margin:26px 0">
     <h2>First-Time Setup</h2>
@@ -141,9 +141,9 @@
           <div class="field"><label>Button Text</label><input id="b_ctaText" placeholder="Shop Products"></div>
           <div class="field"><label>Button Link</label><input id="b_ctaTarget" placeholder="#products"></div>
         </div>
-        <div class="field"><label>Background (CSS gradient)</label><input id="b_bg" placeholder="linear-gradient(120deg,#FFF3E4,#FDE3E3)"></div>
+        <div class="field"><label>Background (CSS gradient)</label><input id="b_bg" placeholder="linear-gradient(120deg,#FDF9F7,#F5E3E3)"></div>
         <label class="check"><input type="checkbox" id="b_active" checked> Active (shown on website)</label>
-        <button class="btn btn-orange" type="submit">Save Banner</button>
+        <button class="btn btn-primary" type="submit">Save Banner</button>
         <button class="btn btn-ghost" type="button" id="bannerCancel">Cancel Edit</button>
       </form>
     </div>
@@ -159,10 +159,10 @@
         <input type="hidden" id="c_id">
         <div class="grid2">
           <div class="field"><label>Name</label><input id="c_name" required placeholder="e.g. Hoodies"></div>
-          <div class="field"><label>Icon (emoji)</label><input id="c_icon" placeholder="🧥"></div>
+          <div class="field"><label>Icon (optional)</label><input id="c_icon" placeholder="Leave empty — a clean line icon is shown"></div>
         </div>
         <div class="field"><label>Short Description</label><input id="c_blurb" placeholder="One line shown on the category tile"></div>
-        <button class="btn btn-orange" type="submit">Save Category</button>
+        <button class="btn btn-primary" type="submit">Save Category</button>
         <button class="btn btn-ghost" type="button" id="catCancel">Cancel Edit</button>
       </form>
     </div>
@@ -182,13 +182,13 @@
         </div>
         <div class="grid2">
           <div class="field"><label>Price Note</label><input id="p_priceNote" value="Price on request"></div>
-          <div class="field"><label>MOQ</label><input id="p_moq" value="50 pcs"></div>
+          <div class="field"><label>MOQ</label><input id="p_moq" value="" placeholder="Optional"></div>
         </div>
         <div class="field"><label>Description</label><textarea id="p_description" rows="3"></textarea></div>
         <div class="field"><label>Image URL (leave empty for a styled letter tile)</label><input id="p_image" placeholder="https://…"></div>
         <label class="check"><input type="checkbox" id="p_featured"> Featured (shown in Featured section)</label>
         <label class="check"><input type="checkbox" id="p_active" checked> Active (visible on website)</label>
-        <button class="btn btn-orange" type="submit">Save Product</button>
+        <button class="btn btn-primary" type="submit">Save Product</button>
         <button class="btn btn-ghost" type="button" id="prodCancel">Cancel Edit</button>
       </form>
     </div>

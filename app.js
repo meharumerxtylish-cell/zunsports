@@ -35,6 +35,15 @@ try { basket = JSON.parse(localStorage.getItem("zunsports_basket") || "[]"); } c
 if (!Array.isArray(basket)) basket = [];
 
 /* ---------- Helpers ---------- */
+/* Category line icons (inline SVG, maroon stroke) — no emoji artwork. */
+const CAT_ICONS = {
+  hoodies: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 5.2C9.4 3.9 10.6 3.2 12 3.2s2.6.7 3.4 2"/><path d="M8.6 5.2 4.5 8l1.7 3.4L8 10.2V20h8v-9.8l1.8 1.2L19.5 8l-4.1-2.8"/><path d="M10 20v-4.2h4V20"/></svg>',
+  kits: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 4 6.8 5.8 10 8 9v11h8V9l2 1L20 6.8 15 4c-.6 1-1.7 1.6-3 1.6S9.6 5 9 4Z"/><circle cx="12" cy="13.5" r="2.4"/></svg>',
+  tracksuits: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5 5 6v15h14V6l-4.5-2.5c-.5 1.2-1.4 2-2.5 2s-2-.8-2.5-2Z"/><path d="M12 5.5V21"/><path d="M5 13h4.5M14.5 13H19"/></svg>',
+  training: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 4 6.8 5.8 10 8 9v11h8V9l2 1L20 6.8 15 4c-.6 1-1.7 1.6-3 1.6S9.6 5 9 4Z"/></svg>',
+  _def: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 3.5H11L20.5 13a2 2 0 0 1 0 2.8l-4.7 4.7a2 2 0 0 1-2.8 0L3.5 11Z"/><circle cx="8" cy="8" r="1.6"/></svg>'
+};
+
 function catName(id){
   const c = DATA.categories.find(x => x.id === id);
   return c ? c.name : (id || "General");
@@ -94,13 +103,14 @@ function renderSlider(){
   if (!banners.length){
     banners = [{ title: DATA.settings.heroTitle, subtitle: DATA.settings.heroSubtitle,
                  ctaText: "Shop Products", ctaTarget: "#products",
-                 bg: "linear-gradient(120deg,#FFF3E4,#FDE3E3)" }];
+                 bg: "linear-gradient(120deg,#FDF9F7,#F5E3E3)" }];
   }
-  track.innerHTML = banners.map(b => `
-    <div class="slide" style="background:${esc(b.bg || "linear-gradient(120deg,#FFF3E4,#FDE3E3)")}">
-      <h1>${esc(b.title)}</h1><p>${esc(b.subtitle || "")}</p>
-      ${b.ctaText ? `<a class="btn btn-orange" href="${esc(b.ctaTarget || "#products")}">${esc(b.ctaText)}</a>` : ""}
-    </div>`).join("");
+  track.innerHTML = banners.map(b => {
+    const inner = `<h1>${esc(b.title)}</h1><p>${esc(b.subtitle || "")}</p>
+      ${b.ctaText ? `<a class="btn btn-primary" href="${esc(b.ctaTarget || "#products")}">${esc(b.ctaText)}</a>` : ""}`;
+    if (b.image) return `<div class="slide has-img" style="background-image:url('${esc(b.image)}')"><div class="slide-panel">${inner}</div></div>`;
+    return `<div class="slide" style="background:${esc(b.bg || "linear-gradient(120deg,#FDF9F7,#F5E3E3)")}">${inner}</div>`;
+  }).join("");
   dots.innerHTML = banners.map((_, i) => `<button aria-label="Slide ${i+1}" data-i="${i}"></button>`).join("");
   dots.querySelectorAll("button").forEach(d => d.onclick = () => goSlide(parseInt(d.dataset.i, 10)));
   slideIdx = 0; goSlide(0); startAutoplay(banners.length);
@@ -120,7 +130,7 @@ function startAutoplay(n){
 function renderCategories(){
   $("#catGrid").innerHTML = DATA.categories.map(c => `
     <div class="cat-tile reveal ${state.cat === c.id ? "sel" : ""}" data-cat="${esc(c.id)}" tabindex="0" role="button" aria-label="Filter by ${esc(c.name)}">
-      <div class="ic">${esc(c.icon || "🏷️")}</div>
+      <div class="ic">${CAT_ICONS[c.id] || CAT_ICONS._def}</div>
       <h3>${esc(c.name)}</h3><p>${esc(c.blurb || "")}</p>
     </div>`).join("");
   $$("#catGrid .cat-tile").forEach(t => {
@@ -159,10 +169,10 @@ function cardHTML(p){
       <span class="cat">${esc(catName(p.category))}</span>
       <h3>${esc(p.name)}</h3>
       <p class="desc">${esc(p.description || "")}</p>
-      <div class="meta"><span class="price-note">${esc(p.priceNote || "Price on request")}</span><span class="moq">MOQ ${esc(p.moq || "50 pcs")}</span></div>
+      <div class="meta"><span class="price-note">${esc(p.priceNote || "Price on request")}</span></div>
       <div class="actions">
         <button class="btn btn-ghost" data-view="${esc(p.id)}">Quick View</button>
-        <button class="btn btn-orange" data-add="${esc(p.id)}">+ Inquiry</button>
+        <button class="btn btn-primary" data-add="${esc(p.id)}">+ Inquiry</button>
       </div>
     </div>
   </article>`;
@@ -192,7 +202,6 @@ function openQuickView(id){
   $("#qvName").textContent = p.name;
   $("#qvDesc").textContent = p.description || "";
   $("#qvPrice").textContent = p.priceNote || "Price on request";
-  $("#qvMoq").textContent = "MOQ: " + (p.moq || "50 pcs");
   $("#qvQty").value = 50;
   $("#quickModal").classList.add("show"); $("#overlay").classList.add("show");
 }
@@ -221,13 +230,13 @@ function renderBasket(){
     const name = p ? p.name : b.id;
     return `<div class="bitem">
       <div class="mini">${esc(initials(name))}</div>
-      <div class="info"><b>${esc(name)}</b><span>${p ? esc(p.priceNote || "Price on request") + " · MOQ " + esc(p.moq || "50 pcs") : ""}</span></div>
+      <div class="info"><b>${esc(name)}</b><span>${p ? esc(p.priceNote || "Price on request") : ""}</span></div>
       <div class="qty">
         <button data-dec="${esc(b.id)}" aria-label="Decrease">−</button>
         <input type="number" min="1" value="${parseInt(b.qty, 10) || 1}" data-qty="${esc(b.id)}" aria-label="Quantity">
         <button data-inc="${esc(b.id)}" aria-label="Increase">+</button>
       </div>
-      <button class="rm" data-rm="${esc(b.id)}" aria-label="Remove">✕</button>
+      <button class="rm" data-rm="${esc(b.id)}" aria-label="Remove">×</button>
     </div>`;
   }).join("");
   box.querySelectorAll("[data-inc]").forEach(x => x.onclick = () => { const it = basket.find(b => b.id === x.dataset.inc); it.qty = (parseInt(it.qty,10)||0) + 10; saveBasket(); updateBasketBadge(); renderBasket(); });
