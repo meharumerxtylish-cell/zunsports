@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zunsports Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%237B1E26'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>Z</text></svg>">
+<link rel="stylesheet" href="style.css">
+<style>
+  .admin-wrap{max-width:1060px;margin:0 auto;padding:22px 16px 60px}
+  .login-card{max-width:420px;margin:8vh auto;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lg);padding:30px}
+  .login-card h1{color:var(--maroon);font-size:1.4rem;margin-bottom:4px}
+  .login-card p{color:var(--muted);font-size:.92rem;margin-bottom:18px}
+  .err{background:#FDECEC;border:1px solid #F3B1B1;color:#8C1D18;border-radius:10px;padding:10px 13px;font-weight:600;display:none;margin-bottom:12px;font-size:.9rem}
+  .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;box-shadow:var(--shadow)}
+  .topbar .who{margin-left:auto;color:var(--muted);font-size:.9rem}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+  .tab{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;font-weight:800;color:var(--maroon);transition:.18s}
+  .tab:hover{border-color:var(--orange)}
+  .tab.on{background:var(--maroon);border-color:var(--maroon);color:#fff}
+  .panel{display:none;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+  .panel.show{display:block}
+  .panel h2{color:var(--maroon);margin-bottom:14px;font-size:1.25rem}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .stat-box{background:linear-gradient(120deg,var(--maroon-soft),var(--orange-soft));border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .stat-box .n{font-size:1.8rem;font-weight:900;color:var(--maroon)}
+  .stat-box .l{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .row-item{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff;flex-wrap:wrap}
+  .row-item .grow{flex:1;min-width:180px}
+  .row-item b{color:var(--ink)}
+  .row-item small{color:var(--muted);display:block}
+  .tag{font-size:.72rem;font-weight:800;border-radius:999px;padding:3px 9px;background:var(--orange-soft);color:var(--orange);text-transform:uppercase;letter-spacing:.5px}
+  .tag.on{background:#EAFBF1;color:#14632F}
+  .tag.off{background:#FDECEC;color:#8C1D18}
+  .form-card{background:var(--orange-soft);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0 22px}
+  .form-card h3{color:var(--maroon);margin-bottom:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  .check{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--maroon);margin:4px 0 12px}
+  .check input{width:18px;height:18px;accent-color:var(--maroon)}
+  .inq{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;background:#fff}
+  .inq.done{opacity:.65;background:var(--maroon-soft)}
+  .inq h4{color:var(--maroon)}
+  .inq .meta{color:var(--muted);font-size:.86rem;margin:3px 0 8px}
+  .inq ul{margin:0 0 8px 18px;color:var(--ink);font-size:.92rem}
+  .danger{background:#fff;border:2px solid #C0392B;color:#C0392B;border-radius:999px;padding:7px 14px;font-weight:700;font-size:.85rem}
+  .danger:hover{background:#FDECEC}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="announce">Zunsports Admin — hidden panel, do not share this page</div>
+
+<!-- ============ LOGIN ============ -->
+<div class="admin-wrap" id="loginView">
+  <div class="login-card">
+    <h1>🔐 Zunsports Admin</h1>
+    <p>Sign in with the admin email and password to manage the whole website.</p>
+    <div class="err" id="loginErr"></div>
+    <form id="loginForm">
+      <div class="field"><label for="liEmail">Email</label><input id="liEmail" type="email" required autocomplete="username" placeholder="admin email"></div>
+      <div class="field"><label for="liPass">Password</label><input id="liPass" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
+      <button class="btn btn-orange" type="submit" style="width:100%;justify-content:center">Sign In</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ ADMIN SHELL ============ -->
+<div class="admin-wrap hidden" id="adminView">
+  <div class="topbar">
+    <span class="logo" style="font-size:1.15rem"><span class="z-badge" style="width:34px;height:34px;font-size:1rem">Z</span> Zunsports Admin</span>
+    <a class="btn btn-ghost btn-sm" href="index.html" target="_blank" rel="noopener">View Website ↗</a>
+    <span class="who" id="whoAmI"></span>
+    <button class="btn btn-maroon btn-sm" id="logoutBtn" type="button">Log Out</button>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="dashboard" type="button">Dashboard</button>
+    <button class="tab" data-tab="settings" type="button">Settings</button>
+    <button class="tab" data-tab="banners" type="button">Banners</button>
+    <button class="tab" data-tab="categories" type="button">Categories</button>
+    <button class="tab" data-tab="products" type="button">Products</button>
+    <button class="tab" data-tab="inquiries" type="button">Inquiries</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section class="panel show" id="panel-dashboard">
+    <h2>Dashboard</h2>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="n" id="dProducts">–</div><div class="l">Products (active)</div></div>
+      <div class="stat-box"><div class="n" id="dCats">–</div><div class="l">Categories</div></div>
+      <div class="stat-box"><div class="n" id="dBanners">–</div><div class="l">Banners</div></div>
+      <div class="stat-box"><div class="n" id="dInqNew">–</div><div class="l">New Inquiries</div></div>
+      <div class="stat-box"><div class="n" id="dInqAll">–</div><div class="l">Total Inquiries</div></div>
+    </div>
+    <p style="color:var(--muted);margin-top:16px">Everything you change here updates the public website live. Products with “Active” off are hidden from the store.</p>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="panel" id="panel-settings">
+    <h2>Website Settings</h2>
+    <form id="settingsForm">
+      <div class="grid2">
+        <div class="field"><label>Site Title</label><input id="s_siteTitle"></div>
+        <div class="field"><label>Tagline</label><input id="s_tagline"></div>
+      </div>
+      <div class="field"><label>Announcement Bar Text</label><input id="s_announcement"></div>
+      <div class="grid2">
+        <div class="field"><label>Hero Title (fallback slide)</label><input id="s_heroTitle"></div>
+        <div class="field"><label>Hero Subtitle (fallback slide)</label><input id="s_heroSubtitle"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>WhatsApp Number</label><input id="s_whatsapp" placeholder="03044507018"></div>
+        <div class="field"><label>Contact Email</label><input id="s_email"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Address</label><input id="s_address"></div>
+        <div class="field"><label>Founder Name</label><input id="s_founder"></div>
+      </div>
+      <div class="field"><label>About Text</label><textarea id="s_aboutText" rows="4"></textarea></div>
+      <button class="btn btn-orange" type="submit">Save Settings</button>
+    </form>
+    <hr style="border:none;border-top:1px solid var(--line);margin:26px 0">
+    <h2>First-Time Setup</h2>
+    <p style="color:var(--muted);margin-bottom:12px">If the database is empty, load the built-in starter content (settings, 4 categories, 3 banners, 9 products) into the database. This overwrites those sections.</p>
+    <button class="btn btn-maroon" id="seedBtn" type="button">Load Seed Data into Database</button>
+  </section>
+
+  <!-- BANNERS -->
+  <section class="panel" id="panel-banners">
+    <h2>Hero Banners</h2>
+    <div class="form-card">
+      <h3 id="bannerFormTitle">Add Banner</h3>
+      <form id="bannerForm">
+        <input type="hidden" id="b_id">
+        <div class="field"><label>Title</label><input id="b_title" required></div>
+        <div class="field"><label>Subtitle</label><textarea id="b_subtitle" rows="2"></textarea></div>
+        <div class="grid2">
+          <div class="field"><label>Button Text</label><input id="b_ctaText" placeholder="Shop Products"></div>
+          <div class="field"><label>Button Link</label><input id="b_ctaTarget" placeholder="#products"></div>
+        </div>
+        <div class="field"><label>Background (CSS gradient)</label><input id="b_bg" placeholder="linear-gradient(120deg,#FFF3E4,#FDE3E3)"></div>
+        <label class="check"><input type="checkbox" id="b_active" checked> Active (shown on website)</label>
+        <button class="btn btn-orange" type="submit">Save Banner</button>
+        <button class="btn btn-ghost" type="button" id="bannerCancel">Cancel Edit</button>
+      </form>
+    </div>
+    <div id="bannerList"></div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="panel" id="panel-categories">
+    <h2>Categories</h2>
+    <div class="form-card">
+      <h3 id="catFormTitle">Add Category</h3>
+      <form id="catForm">
+        <input type="hidden" id="c_id">
+        <div class="grid2">
+          <div class="field"><label>Name</label><input id="c_name" required placeholder="e.g. Hoodies"></div>
+          <div class="field"><label>Icon (emoji)</label><input id="c_icon" placeholder="🧥"></div>
+        </div>
+        <div class="field"><label>Short Description</label><input id="c_blurb" placeholder="One line shown on the category tile"></div>
+        <button class="btn btn-orange" type="submit">Save Category</button>
+        <button class="btn btn-ghost" type="button" id="catCancel">Cancel Edit</button>
+      </form>
+    </div>
+    <div id="catList"></div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="panel" id="panel-products">
+    <h2>Products</h2>
+    <div class="form-card">
+      <h3 id="prodFormTitle">Add Product</h3>
+      <form id="prodForm">
+        <input type="hidden" id="p_id">
+        <div class="grid2">
+          <div class="field"><label>Product Name</label><input id="p_name" required></div>
+          <div class="field"><label>Category</label><select id="p_category"></select></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Price Note</label><input id="p_priceNote" value="Price on request"></div>
+          <div class="field"><label>MOQ</label><input id="p_moq" value="50 pcs"></div>
+        </div>
+        <div class="field"><label>Description</label><textarea id="p_description" rows="3"></textarea></div>
+        <div class="field"><label>Image URL (leave empty for a styled letter tile)</label><input id="p_image" placeholder="https://…"></div>
+        <label class="check"><input type="checkbox" id="p_featured"> Featured (shown in Featured section)</label>
+        <label class="check"><input type="checkbox" id="p_active" checked> Active (visible on website)</label>
+        <button class="btn btn-orange" type="submit">Save Product</button>
+        <button class="btn btn-ghost" type="button" id="prodCancel">Cancel Edit</button>
+      </form>
+    </div>
+    <div id="prodList"></div>
+  </section>
+
+  <!-- INQUIRIES -->
+  <section class="panel" id="panel-inquiries">
+    <h2>Customer Inquiries</h2>
+    <div id="inqList"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="seed.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
